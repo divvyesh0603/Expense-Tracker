@@ -5,7 +5,9 @@ import '../models/expense_model.dart';
 import '../providers/expense_provider.dart';
 
 class AddExpenseScreen extends StatefulWidget {
-  const AddExpenseScreen({super.key});
+  final Expense? expense;
+
+  const AddExpenseScreen({super.key, this.expense});
 
   @override
   State<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -30,6 +32,22 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     'Other',
   ];
 
+  bool get _isEditing => widget.expense != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (_isEditing) {
+      final expense = widget.expense!;
+
+      _titleController.text = expense.title;
+      _amountController.text = expense.amount.toString();
+      _category = expense.category;
+      _type = expense.type;
+    }
+  }
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -41,14 +59,21 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final expense = Expense(
+      id: widget.expense?.id,
       title: _titleController.text.trim(),
       amount: double.parse(_amountController.text.trim()),
       category: _category,
       type: _type,
-      date: DateTime.now(),
+      date: widget.expense?.date ?? DateTime.now(),
     );
 
-    await context.read<ExpenseProvider>().addExpense(expense);
+    final provider = context.read<ExpenseProvider>();
+
+    if (_isEditing) {
+      await provider.updateExpense(expense);
+    } else {
+      await provider.addExpense(expense);
+    }
 
     if (!mounted) return;
 
@@ -58,7 +83,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Transaction')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit Transaction' : 'Add Transaction'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -130,6 +157,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                   if (amount == null || amount <= 0) {
                     return 'Enter a valid amount';
                   }
+
                   return null;
                 },
               ),
@@ -164,7 +192,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 height: 52,
                 child: ElevatedButton(
                   onPressed: _saveTransaction,
-                  child: const Text('Save Transaction'),
+                  child: Text(
+                    _isEditing ? 'Update Transaction' : 'Save Transaction',
+                  ),
                 ),
               ),
             ],

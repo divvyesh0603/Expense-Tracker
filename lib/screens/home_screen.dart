@@ -1,10 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'add_expense_screen.dart';
+
+import '../models/expense_model.dart';
 import '../providers/expense_provider.dart';
+import 'add_expense_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  Future<void> _deleteTransaction(BuildContext context, Expense expense) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Delete Transaction?'),
+          content: Text('Are you sure you want to delete "${expense.title}"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+    if (!context.mounted) return;
+
+    if (confirm == true && expense.id != null) {
+      await context.read<ExpenseProvider>().deleteExpense(expense.id!);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +58,6 @@ class HomeScreen extends StatelessWidget {
         ),
         centerTitle: false,
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -111,23 +139,39 @@ class HomeScreen extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final expense = expenses[index];
 
-                        return ListTile(
-                          leading: CircleAvatar(
-                            child: Icon(
-                              expense.type == 'Income'
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
+                        return Card(
+                          color: const Color(0xFF1D2935),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      AddExpenseScreen(expense: expense),
+                                ),
+                              );
+                            },
+                            onLongPress: () {
+                              _deleteTransaction(context, expense);
+                            },
+                            leading: CircleAvatar(
+                              child: Icon(
+                                expense.type == 'Income'
+                                    ? Icons.arrow_downward
+                                    : Icons.arrow_upward,
+                              ),
                             ),
-                          ),
-                          title: Text(expense.title),
-                          subtitle: Text(expense.category),
-                          trailing: Text(
-                            '${expense.type == 'Income' ? '+' : '-'}₹${expense.amount.toStringAsFixed(2)}',
-                            style: TextStyle(
-                              color: expense.type == 'Income'
-                                  ? Colors.green
-                                  : Colors.redAccent,
-                              fontWeight: FontWeight.bold,
+                            title: Text(expense.title),
+                            subtitle: Text(expense.category),
+                            trailing: Text(
+                              '${expense.type == 'Income' ? '+' : '-'}₹${expense.amount.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                color: expense.type == 'Income'
+                                    ? Colors.green
+                                    : Colors.redAccent,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         );
@@ -137,7 +181,6 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
-
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
