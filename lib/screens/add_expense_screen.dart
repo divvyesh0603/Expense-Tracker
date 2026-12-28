@@ -82,9 +82,14 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Transaction' : 'Add Transaction'),
+        title: Text(
+          _isEditing ? 'Edit Transaction' : 'Add Transaction',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -93,39 +98,49 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Transaction Type', style: TextStyle(fontSize: 16)),
+              const Text(
+                'Transaction Type',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 10),
 
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                    value: 'Expense',
-                    label: Text('Expense'),
-                    icon: Icon(Icons.arrow_upward),
-                  ),
-                  ButtonSegment(
-                    value: 'Income',
-                    label: Text('Income'),
-                    icon: Icon(Icons.arrow_downward),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: (selection) {
-                  setState(() {
-                    _type = selection.first;
-                  });
-                },
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(
+                      value: 'Expense',
+                      label: Text('Expense'),
+                      icon: Icon(Icons.arrow_upward),
+                    ),
+                    ButtonSegment(
+                      value: 'Income',
+                      label: Text('Income'),
+                      icon: Icon(Icons.arrow_downward),
+                    ),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: (selection) {
+                    setState(() {
+                      _type = selection.first;
+                    });
+                  },
+                ),
               ),
 
               const SizedBox(height: 25),
 
-              const Text('Title'),
+              const Text(
+                'Title',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
 
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(
                   hintText: 'e.g. Lunch, Salary',
+                  prefixIcon: Icon(Icons.description_outlined),
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
@@ -138,7 +153,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
               const SizedBox(height: 20),
 
-              const Text('Amount'),
+              const Text(
+                'Amount',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
 
               TextFormField(
@@ -149,6 +167,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Enter amount',
                   prefixText: '₹ ',
+                  prefixIcon: Icon(Icons.currency_rupee),
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
@@ -164,12 +183,18 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
               const SizedBox(height: 20),
 
-              const Text('Category'),
+              const Text(
+                'Category',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
 
               DropdownButtonFormField<String>(
                 initialValue: _category,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.category_outlined),
+                  border: OutlineInputBorder(),
+                ),
                 items: _categories.map((category) {
                   return DropdownMenuItem<String>(
                     value: category,
@@ -190,10 +215,15 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton(
+                child: ElevatedButton.icon(
                   onPressed: _saveTransaction,
-                  child: Text(
+                  icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),
+                  label: Text(
                     _isEditing ? 'Update Transaction' : 'Save Transaction',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
