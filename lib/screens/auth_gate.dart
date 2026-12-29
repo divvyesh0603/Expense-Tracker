@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/expense_provider.dart';
 import '../services/auth_service.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
@@ -35,7 +37,10 @@ class AuthGate extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          return HomeScreen(
+          final userId = snapshot.data!.uid;
+
+          return _AuthenticatedHome(
+            key: ValueKey(userId),
             isDarkMode: isDarkMode,
             onToggleTheme: onToggleTheme,
           );
@@ -43,6 +48,41 @@ class AuthGate extends StatelessWidget {
 
         return const LoginScreen();
       },
+    );
+  }
+}
+
+class _AuthenticatedHome extends StatefulWidget {
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
+
+  const _AuthenticatedHome({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+  });
+
+  @override
+  State<_AuthenticatedHome> createState() => _AuthenticatedHomeState();
+}
+
+class _AuthenticatedHomeState extends State<_AuthenticatedHome> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<ExpenseProvider>().loadExpenses();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return HomeScreen(
+      isDarkMode: widget.isDarkMode,
+      onToggleTheme: widget.onToggleTheme,
     );
   }
 }

@@ -13,7 +13,7 @@ Future<void> main() async {
 
   runApp(
     ChangeNotifierProvider(
-      create: (context) => ExpenseProvider()..loadExpenses(),
+      create: (context) => ExpenseProvider(),
       child: const MyApp(),
     ),
   );
@@ -43,7 +43,6 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       title: 'Expense Tracker',
       themeMode: _themeMode,
-
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -51,7 +50,6 @@ class _MyAppState extends State<MyApp> {
           brightness: Brightness.light,
         ),
       ),
-
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -60,7 +58,6 @@ class _MyAppState extends State<MyApp> {
         ),
         scaffoldBackgroundColor: const Color(0xFF101820),
       ),
-
       home: AuthGate(
         isDarkMode: _themeMode == ThemeMode.dark,
         onToggleTheme: _toggleTheme,

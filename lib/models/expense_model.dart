@@ -1,11 +1,13 @@
 class Expense {
-  final int? id; // SQLite ID
-  final String? cloudId; // Firestore document ID
+  final int? id;
+  final String? cloudId;
   final String title;
   final double amount;
   final String category;
   final String type;
   final DateTime date;
+  final String syncStatus;
+  final bool isDeleted;
 
   Expense({
     this.id,
@@ -15,6 +17,8 @@ class Expense {
     required this.category,
     required this.type,
     required this.date,
+    this.syncStatus = 'pending',
+    this.isDeleted = false,
   });
 
   // Convert expense into a SQLite map.
@@ -27,6 +31,8 @@ class Expense {
       'category': category,
       'type': type,
       'date': date.toIso8601String(),
+      'syncStatus': syncStatus,
+      'isDeleted': isDeleted ? 1 : 0,
     };
   }
 
@@ -40,6 +46,8 @@ class Expense {
       category: map['category'] as String,
       type: map['type'] as String,
       date: DateTime.parse(map['date'] as String),
+      syncStatus: map['syncStatus'] as String? ?? 'pending',
+      isDeleted: (map['isDeleted'] as int? ?? 0) == 1,
     );
   }
 
@@ -63,6 +71,7 @@ class Expense {
       category: map['category'] as String,
       type: map['type'] as String,
       date: DateTime.parse(map['date'] as String),
+      syncStatus: 'synced',
     );
   }
 }
