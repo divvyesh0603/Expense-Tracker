@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/expense_model.dart';
 import '../providers/expense_provider.dart';
+import '../services/auth_service.dart';
 import 'add_expense_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,6 +22,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   DateTime _selectedMonth = DateTime.now();
+
+  final AuthService _authService = AuthService();
 
   String get _monthName {
     const months = [
@@ -54,6 +57,40 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
 
     return _selectedMonth.year == now.year && _selectedMonth.month == now.month;
+  }
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Logout?'),
+          content: const Text('Are you sure you want to logout?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Logout', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirm != true) return;
+
+    try {
+      await _authService.logout();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Logout failed: $e')));
+    }
   }
 
   Future<void> _deleteTransaction(BuildContext context, Expense expense) async {
@@ -142,6 +179,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? 'Switch to light mode'
                 : 'Switch to dark mode',
             icon: Icon(widget.isDarkMode ? Icons.light_mode : Icons.dark_mode),
+          ),
+          IconButton(
+            onPressed: _logout,
+            tooltip: 'Logout',
+            icon: const Icon(Icons.logout),
           ),
         ],
       ),

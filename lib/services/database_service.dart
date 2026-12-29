@@ -21,11 +21,14 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
+
+      // Create database for new installations.
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE expenses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            cloudId TEXT,
             title TEXT NOT NULL,
             amount REAL NOT NULL,
             category TEXT NOT NULL,
@@ -33,6 +36,13 @@ class DatabaseService {
             date TEXT NOT NULL
           )
         ''');
+      },
+
+      // Upgrade existing database from version 1 to version 2.
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE expenses ADD COLUMN cloudId TEXT');
+        }
       },
     );
   }
