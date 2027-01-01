@@ -51,10 +51,19 @@ class _MyAppState extends State<MyApp> {
           ? const Color(0xFF101820)
           : const Color(0xFFF7F5FC),
 
+      fontFamily: 'Roboto',
+
       appBarTheme: const AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
+      ),
+
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
@@ -84,6 +93,16 @@ class _MyAppState extends State<MyApp> {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+
+      dividerTheme: DividerThemeData(
+        color: colorScheme.outlineVariant,
+        thickness: 1,
+        space: 24,
+      ),
+
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
 
       snackBarTheme: SnackBarThemeData(
